@@ -344,7 +344,11 @@ class MainWindow(QMainWindow):
         bar.setStyleSheet(f"QProgressBar::chunk {{ background: {colour}; }}")
 
     def start_camera(self):
-        self.cap = cv2.VideoCapture(1, cv2.CAP_DSHOW)
+        if sys.platform == "win32":
+            self.cap = cv2.VideoCapture(1, cv2.CAP_DSHOW)
+        else:
+            self.cap = cv2.VideoCapture(0, cv2.CAP_V4L2)
+            self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
 
         if not self.cap.isOpened():  # Check if the camera opened successfully
             self.statusBar().showMessage("Failed to open camera", 5000)

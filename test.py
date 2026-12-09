@@ -12,7 +12,7 @@ cap.release(); cv2.destroyAllWindows()
 '''
 import cv2
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCheckBox, QSlider, QGroupBox, QSizePolicy, QStackedWidget, QButtonGroup, QListWidget, QProgressBar
+from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QCheckBox, QSlider, QGroupBox, QSizePolicy, QStackedWidget, QButtonGroup, QListWidget, QProgressBar, QComboBox
 from PySide6.QtCore import QEvent, Qt, QTimer, QPoint
 from PySide6.QtGui import QImage, QPixmap
 import os
@@ -57,7 +57,8 @@ class MainWindow(QMainWindow):
         self.btn_save = QPushButton("Save Part")
         self.btn_load = QPushButton("Load Part")
         self.btn_settings = QPushButton("Settings")
-        self.chk_thresh = QCheckBox("Show threshold")
+        self.view_mode = QComboBox()
+        self.view_mode.addItems(["Image", "Mask", "Overlay"])
         self.btn_teach = QPushButton("Teach")
         self.btn_teach.setObjectName("primary")    
         self.slider = QSlider(Qt.Horizontal)               
@@ -86,7 +87,9 @@ class MainWindow(QMainWindow):
 
         image_box = QGroupBox("3 · Image")
         image_layout = QVBoxLayout(image_box)
-        image_layout.addWidget(self.chk_thresh)
+        image_layout.addWidget(QLabel("View"))
+        image_layout.addWidget(self.view_mode)
+        image_layout.addWidget(QLabel("Threshold"))
         image_layout.addWidget(self.slider)
         image_layout.addStretch()
 
@@ -386,8 +389,14 @@ class MainWindow(QMainWindow):
                 gray = cv2.GaussianBlur(gray, (5, 5), 0)                                 
                 _, mask = cv2.threshold(gray, self.slider.value(), 255, cv2.THRESH_BINARY) 
 
-                if self.chk_thresh.isChecked():                                               
-                    display[y1:y2, x1:x2] = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)           
+                view = self.view_mode.currentText()
+                if view == "Mask":
+                    display[y1:y2, x1:x2] = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)
+                elif view == "Overlay":
+                    area = display[y1:y2, x1:x2]
+                    tint = area.copy()
+                    tint[mask > 0] = (240, 200, 92)            # blue in BGR
+                    display[y1:y2, x1:x2] = cv2.addWeighted(tint, 0.5, area, 0.5, 0)         
 
                 contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 

@@ -13,7 +13,7 @@ MAX_PULSE_NS = 2_450_000    # 180 degrees
 
 RETRACTED = 180
 EXTENDED = 0
-MOVE_TIME = 2.0             # seconds for one full move, higher is slower
+MOVE_TIME = 1.5             # seconds for one full move, higher is slower
 
 def write(name, value):
     (PWM / name).write_text(str(value))

@@ -1,3 +1,4 @@
 Captures/
 __pycache__/
 Models/
+.venv/

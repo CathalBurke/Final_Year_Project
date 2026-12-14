@@ -8,8 +8,8 @@ from pathlib import Path
 CHIP = Path("/sys/class/pwm/pwmchip0")
 PWM = CHIP / "pwm0"
 PERIOD_NS = 20_000_000      # 50 Hz, one pulse every 20 ms
-MIN_PULSE_NS = 544_000      # 0 degrees, same as the Arduino Servo library
-MAX_PULSE_NS = 2_400_000    # 180 degrees
+MIN_PULSE_NS = 520_000      # 0 degrees,
+MAX_PULSE_NS = 2_450_000    # 180 degrees
 
 RETRACTED = 180
 EXTENDED = 0
